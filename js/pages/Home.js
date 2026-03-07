@@ -29,6 +29,12 @@ class HomePage {
                 description: 'Format and validate JSON data',
                 icon: '📝',
                 path: '/json-formatter'
+            },
+            {
+                name: 'Color Picker',
+                description: 'Pick colors and convert between HEX, RGB, and HSL formats instantly',
+                icon: '🎨',
+                path: '/color-picker'
             }
         ];
     }

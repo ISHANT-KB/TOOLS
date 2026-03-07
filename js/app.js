@@ -45,6 +45,13 @@
       description: "Format and validate JSON data",
       keywords: "json formatter, json validator, json beautifier, online json tool",
     },
+    {
+      name: "Color Picker",
+      path: "/color-picker",
+      component: ColorPicker,
+      description: "Pick colors and convert between HEX, RGB, and HSL formats",
+      keywords: "color picker, hex converter, rgb converter, hsl, color tool",
+    },
   ];
 
   // Register home route
