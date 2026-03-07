@@ -35,6 +35,12 @@ class HomePage {
                 description: 'Pick colors and convert between HEX, RGB, and HSL formats instantly',
                 icon: '🎨',
                 path: '/color-picker'
+            },
+            {
+                name: 'Text Case Converter',
+                description: 'Convert text between different letter cases and analyze count stats',
+                icon: '🔠',
+                path: '/text-converter'
             }
         ];
     }

@@ -52,6 +52,13 @@
       description: "Pick colors and convert between HEX, RGB, and HSL formats",
       keywords: "color picker, hex converter, rgb converter, hsl, color tool",
     },
+    {
+      name: "Text Case Converter",
+      path: "/text-converter",
+      component: TextCaseConverter,
+      description: "Convert text between different letter cases and analyze stats",
+      keywords: "text case converter, uppercase, lowercase, camelcase, word count",
+    },
   ];
 
   // Register home route
