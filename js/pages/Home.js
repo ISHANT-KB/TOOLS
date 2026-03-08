@@ -5,44 +5,8 @@
 
 class HomePage {
     constructor() {
-        this.tools = [
-            {
-                name: 'Calculator',
-                description: 'Perform basic arithmetic calculations quickly and easily',
-                icon: '🧮',
-                path: '/calculator'
-            },
-            {
-                name: 'Unit Converter',
-                description: 'Convert between different units of measurement',
-                icon: '📏',
-                path: '/unit-converter'
-            },
-            {
-                name: 'Password Generator',
-                description: 'Generate strong, secure passwords for your accounts',
-                icon: '🔐',
-                path: '/password-generator'
-            },
-            {
-                name: 'JSON Formatter',
-                description: 'Format and validate JSON data',
-                icon: '📝',
-                path: '/json-formatter'
-            },
-            {
-                name: 'Color Picker',
-                description: 'Pick colors and convert between HEX, RGB, and HSL formats instantly',
-                icon: '🎨',
-                path: '/color-picker'
-            },
-            {
-                name: 'Text Case Converter',
-                description: 'Convert text between different letter cases and analyze count stats',
-                icon: '🔠',
-                path: '/text-converter'
-            }
-        ];
+        // Use the centralized tool registry
+        this.tools = window.toolRegistry;
     }
     
     render() {

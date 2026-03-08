@@ -14,52 +14,7 @@
   window.seoManager = seoManager;
 
   // Define tools configuration
-  const tools = [
-    {
-      name: "Calculator",
-      path: "/calculator",
-      component: Calculator,
-      description: "Perform basic arithmetic calculations",
-      keywords: "calculator, math, arithmetic, online calculator",
-    },
-    {
-      name: "Unit Converter",
-      path: "/unit-converter",
-      component: UnitConverter,
-      description: "Convert between different units of measurement",
-      keywords:
-        "unit converter, length converter, weight converter, temperature converter",
-    },
-    {
-      name: "Password Generator",
-      path: "/password-generator",
-      component: PasswordGenerator,
-      description: "Generate strong, secure passwords",
-      keywords:
-        "password generator, secure password, random password, strong password",
-    },
-    {
-      name: "Json Formatter",
-      path: "/json-formatter",
-      component: JSONFormatter,
-      description: "Format and validate JSON data",
-      keywords: "json formatter, json validator, json beautifier, online json tool",
-    },
-    {
-      name: "Color Picker",
-      path: "/color-picker",
-      component: ColorPicker,
-      description: "Pick colors and convert between HEX, RGB, and HSL formats",
-      keywords: "color picker, hex converter, rgb converter, hsl, color tool",
-    },
-    {
-      name: "Text Case Converter",
-      path: "/text-converter",
-      component: TextCaseConverter,
-      description: "Convert text between different letter cases and analyze stats",
-      keywords: "text case converter, uppercase, lowercase, camelcase, word count",
-    },
-  ];
+  const tools = window.toolRegistry;
 
   // Register home route
   router.register(
