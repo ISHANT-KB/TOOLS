@@ -1,205 +1,209 @@
-# ToolBox - Scalable Multi-Tool Web Application
+# ToolBox
 
-A modern, scalable web application built with vanilla JavaScript that provides essential online tools. Features clean architecture, SEO optimization, and a bold, distinctive UI design.
+ToolBox is a static multi-tool website built with vanilla JavaScript, plain CSS, and a hash-based SPA router. It runs entirely in the browser and does not require a build step, package installation, or backend service.
 
-## 🌟 Features
+## Overview
 
-- **Calculator** - Perform basic arithmetic operations with keyboard support
-- **Unit Converter** - Convert between length, weight, temperature, volume, and area units
-- **Password Generator** - Generate secure passwords with customizable options
+The site is designed around a small client-side architecture:
 
-## 🏗️ Architecture
+- `index.html` provides the shell, SEO defaults, and script loading order
+- `styles.css` contains the full visual system and component styling
+- `js/core/` contains the shared runtime pieces
+- `js/pages/` contains non-tool pages
+- `js/tools/` contains one class per tool
+- `js/core/toolRegistry.js` is the source of truth for tool metadata, routes, nav links, and homepage cards
 
-### Clean Architecture Principles
+Everything is rendered into a single main content outlet using direct DOM updates.
 
-The application follows clean architecture with clear separation of concerns:
+## Current Features
 
+Current tools:
+
+1. Calculator
+2. Unit Converter
+3. Password Generator
+4. JSON Formatter
+5. Color Picker
+6. Text Case Converter
+
+Current pages:
+
+1. Home
+2. About
+3. Privacy
+4. 404 fallback
+
+## Tech Stack
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Browser APIs such as `crypto.getRandomValues()`, `navigator.clipboard`, `Blob`, and `URL.createObjectURL()`
+- Google Fonts for `Outfit` and `JetBrains Mono`
+
+There are no frameworks, no bundlers, and no external state management libraries.
+
+## Project Structure
+
+```text
+/
+|-- index.html
+|-- styles.css
+|-- README.md
+|-- QUICKSTART.md
+|-- ARCHITECTURE.md
+`-- js/
+    |-- app.js
+    |-- core/
+    |   |-- Router.js
+    |   |-- Component.js
+    |   |-- SEOManager.js
+    |   `-- toolRegistry.js
+    |-- pages/
+    |   |-- Home.js
+    |   `-- About.js
+    `-- tools/
+        |-- Calculator.js
+        |-- UnitConverter.js
+        |-- PasswordGenerator.js
+        |-- JsonFormatter.js
+        |-- ColorPicker.js
+        `-- TextCaseConverter.js
 ```
-├── index.html                 # Entry point with SEO meta tags
-├── styles.css                 # Modern, bold design system
-└── js/
-    ├── core/                  # Core framework modules
-    │   ├── Router.js         # Hash-based SPA routing
-    │   ├── Component.js      # Base component classes
-    │   └── SEOManager.js     # Dynamic SEO optimization
-    ├── tools/                 # Individual tool components
-    │   ├── Calculator.js
-    │   ├── UnitConverter.js
-    │   └── PasswordGenerator.js
-    ├── pages/                 # Page components
-    │   ├── Home.js
-    │   └── About.js
-    └── app.js                 # Application initialization
-```
 
-### Key Design Patterns
+## Getting Started
 
-1. **Component-Based Architecture**
-   - Base `Component` class for reusable UI components
-   - `ToolComponent` specialized class for tool-specific functionality
-   - Lifecycle methods (`onMount`, `onUnmount`, `onStateChange`)
+### Fastest way
 
-2. **Router Pattern**
-   - Hash-based routing for SEO-friendly single-page navigation
-   - Route registration with meta information
-   - Automatic active state management
+Open `index.html` in a browser.
 
-3. **State Management**
-   - Component-level state with `setState()` method
-   - Reactive updates without external dependencies
+### Recommended way
 
-4. **SEO Optimization**
-   - Dynamic meta tag updates per route
-   - Structured data (JSON-LD) generation
-   - Canonical URLs and Open Graph tags
+Serve the directory locally:
 
-## 🎨 Design System
-
-### Color Palette
-- **Background**: Deep ocean blue (`#0a0e27`)
-- **Primary**: Neon cyan (`#00ffcc`)
-- **Accent**: Hot pink (`#ff6b9d`)
-- **Text**: Light blue-white (`#e8edf7`)
-
-### Typography
-- **Display**: Outfit (Google Fonts)
-- **Monospace**: JetBrains Mono
-
-### Key Design Decisions
-- Bold, high-contrast color scheme for visual impact
-- Animated gradient background for depth
-- Smooth transitions and micro-interactions
-- Fully responsive with mobile-first approach
-- Dark theme optimized for reduced eye strain
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Modern web browser (Chrome, Firefox, Safari, Edge)
-- No build tools or dependencies required!
-
-### Running the Application
-
-1. Clone or download the project
-2. Open `index.html` in a web browser
-3. That's it! The app runs entirely client-side
-
-### Development
 ```bash
-# Serve locally with any static server
 python -m http.server 8000
-# or
+```
+
+Then open `http://localhost:8000`
+
+You can also use:
+
+```bash
 npx serve
 ```
 
-## 📱 Browser Support
+or
 
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-
-## 🔧 Adding New Tools
-
-Adding a new tool is straightforward:
-
-1. **Create Tool Component** (`js/tools/YourTool.js`):
-```javascript
-class YourTool extends ToolComponent {
-    constructor() {
-        super('Tool Name', 'Description', '🎨');
-    }
-    
-    render() {
-        const container = this.createToolContainer();
-        // Add your tool UI
-        return container;
-    }
-    
-    onMount() {
-        // Initialize event listeners
-    }
-}
-
-window.YourTool = YourTool;
+```bash
+npx http-server
 ```
 
-2. **Register in app.js**:
-```javascript
-const tools = [
-    // ... existing tools
-    {
-        name: 'Your Tool',
-        path: '/your-tool',
-        component: YourTool,
-        description: 'What your tool does',
-        keywords: 'relevant, keywords, here'
-    }
-];
-```
+## Routing
 
-3. **Add script tag to index.html**:
-```html
-<script src="js/tools/YourTool.js"></script>
-```
+The application uses hash-based routes.
 
-## 🔐 Security Features
+Examples:
 
-- Client-side only - no data sent to servers
-- Cryptographically secure random generation (Web Crypto API)
-- No external tracking or analytics
-- No cookies or persistent storage
+- `#/`
+- `#/calculator`
+- `#/unit-converter`
+- `#/password-generator`
+- `#/json-formatter`
+- `#/color-picker`
+- `#/text-converter`
+- `#/about`
+- `#/privacy`
 
-## 📊 SEO Optimization
+## Architecture Summary
 
-- Dynamic meta tag updates per route
-- Structured data (JSON-LD) for search engines
-- Semantic HTML5 markup
-- Fast load times (no external dependencies)
-- Mobile-responsive design
+At runtime:
 
-## 🎯 Performance
+1. `index.html` loads core classes first.
+2. Tool classes load next.
+3. `js/core/toolRegistry.js` defines available tools.
+4. `js/app.js` registers routes and starts the app.
+5. `Router` renders route content into `#mainContent`.
+6. `SEOManager` updates metadata on navigation.
 
-- Vanilla JavaScript (no framework overhead)
-- CSS animations for smooth 60fps performance
-- Lazy initialization of components
-- Minimal HTTP requests
-- Optimized asset loading
+The project uses global classes attached to `window`, so script order matters.
 
-## 🤝 Contributing
+## Adding A Tool
 
-Contributions are welcome! To contribute:
+To add a new tool:
 
-1. Fork the repository
-2. Create a feature branch
-3. Follow the existing code style
-4. Add your tool or feature
-5. Test across browsers
-6. Submit a pull request
+1. Create a new class in `js/tools/YourTool.js` that extends `ToolComponent`.
+2. Export it globally with `window.YourTool = YourTool;`.
+3. Add the script tag in `index.html` before `js/core/toolRegistry.js`.
+4. Add a new tool entry in `js/core/toolRegistry.js`.
 
-## 📄 License
+The registry entry should include:
 
-This project is open source and available under the MIT License.
+- `name`
+- `path`
+- `component`
+- `icon`
+- `description`
+- `keywords`
 
-## 🙏 Acknowledgments
+Once added, the tool automatically becomes available to:
 
-- **Fonts**: Google Fonts (Outfit, JetBrains Mono)
-- **Icons**: Native emoji for zero dependencies
-- **Design Inspiration**: Modern web design trends with a bold, distinctive aesthetic
+- route registration
+- homepage cards
+- navigation links
+- SEO metadata setup
 
-## 🔮 Future Enhancements
+## Styling
 
-Potential features to add:
-- [ ] JSON Formatter/Validator
-- [ ] Color Picker & Converter
-- [ ] Text Case Converter
-- [ ] QR Code Generator
-- [ ] Markdown Preview
-- [ ] Base64 Encoder/Decoder
-- [ ] Hash Generator
-- [ ] Image Compressor
-- [ ] PDF Tools
+All styling lives in `styles.css`.
 
----
+The stylesheet includes:
 
-Built with ❤️ using vanilla JavaScript and modern web standards.
+- theme variables in `:root`
+- layout styles
+- shared form and button styles
+- tool-specific styles
+- responsive rules
+- animation definitions
+
+## Privacy And Security
+
+The current site is privacy-first by design:
+
+- tool processing happens in the browser
+- there is no backend
+- there are no analytics scripts
+- there is no user account system
+- password generation uses the browser crypto API
+
+The main external dependency loaded by the page is Google Fonts.
+
+## Browser Compatibility
+
+The site is intended for modern browsers such as:
+
+- Chrome
+- Edge
+- Firefox
+- Safari
+
+Some clipboard actions behave more reliably when the site is served on `http://localhost` instead of opened directly with `file://`.
+
+## Documentation
+
+- `QUICKSTART.md` explains how to run and extend the site quickly.
+- `ARCHITECTURE.md` documents the exact current architecture of the codebase.
+
+## Notes
+
+Important current characteristics of this codebase:
+
+- no build process
+- no module system
+- route rendering replaces the full main content area
+- some pages are rendered as HTML strings
+- script order in `index.html` is significant
+
+## License
+
+This repository does not currently define a license file. Add one if you want to make usage terms explicit.

@@ -1,159 +1,168 @@
-# 🚀 Quick Start Guide
+# Quick Start
 
-## Instant Setup (30 seconds)
+This project is a static vanilla JavaScript website. There is no build step, no package install, and no backend.
 
-### Option 1: Direct Browser Opening
-1. Download all files
-2. Double-click `index.html`
-3. Start using tools immediately!
+## Run It
 
-### Option 2: Local Server (Recommended)
+### Fastest option
 
-**Using Python:**
+Open `index.html` in a browser.
+
+That is enough to view the site and use most features.
+
+### Recommended option
+
+Run it on a local server for the best browser compatibility, especially for clipboard-related features.
+
+**Python**
+
 ```bash
-# Python 3
 python -m http.server 8000
-
-# Then open: http://localhost:8000
 ```
 
-**Using Node.js:**
+Open `http://localhost:8000`
+
+**Node.js**
+
 ```bash
 npx serve
+```
 
-# Or with http-server
+or
+
+```bash
 npx http-server
 ```
 
-**Using PHP:**
+**PHP**
+
 ```bash
 php -S localhost:8000
 ```
 
-## Project Structure
+## Current Project Structure
 
-```
-toolbox/
-├── index.html          # Main entry point
-├── styles.css          # Complete styling
-├── README.md           # Full documentation
-├── QUICKSTART.md       # This file
-└── js/
-    ├── app.js         # App initialization
-    ├── core/          # Framework
-    │   ├── Router.js
-    │   ├── Component.js
-    │   └── SEOManager.js
-    ├── tools/         # Tool components
-    │   ├── Calculator.js
-    │   ├── UnitConverter.js
-    │   └── PasswordGenerator.js
-    └── pages/         # Page components
-        ├── Home.js
-        └── About.js
-```
-
-## Key Features
-
-✅ **No Build Process** - Just open and run  
-✅ **No Dependencies** - Pure vanilla JavaScript  
-✅ **No Backend** - Everything runs client-side  
-✅ **No Installation** - Works in any modern browser  
-✅ **Fully Responsive** - Mobile, tablet, desktop  
-✅ **SEO Optimized** - Dynamic meta tags  
-✅ **Privacy First** - No tracking, no data collection  
-
-## Available Tools
-
-1. **Calculator** (`#/calculator`)
-   - Basic arithmetic operations
-   - Keyboard shortcuts support
-   - Clean, intuitive interface
-
-2. **Unit Converter** (`#/unit-converter`)
-   - Length, weight, temperature, volume, area
-   - Real-time conversion
-   - Swap units instantly
-
-3. **Password Generator** (`#/password-generator`)
-   - Customizable length and character sets
-   - Password strength indicator
-   - One-click copy to clipboard
-
-## Navigation
-
-The app uses hash-based routing:
-- Home: `http://localhost:8000/#/`
-- Calculator: `http://localhost:8000/#/calculator`
-- Unit Converter: `http://localhost:8000/#/unit-converter`
-- Password Generator: `http://localhost:8000/#/password-generator`
-- About: `http://localhost:8000/#/about`
-
-## Customization
-
-### Change Colors
-
-Edit `styles.css` at line 6-19:
-```css
-:root {
-    --color-bg: #0a0e27;          /* Background */
-    --color-primary: #00ffcc;      /* Primary accent */
-    --color-accent: #ff6b9d;       /* Secondary accent */
-    /* ... more colors */
-}
+```text
+/
+|-- index.html
+|-- styles.css
+|-- README.md
+|-- QUICKSTART.md
+|-- ARCHITECTURE.md
+`-- js/
+    |-- app.js
+    |-- core/
+    |   |-- Router.js
+    |   |-- Component.js
+    |   |-- SEOManager.js
+    |   `-- toolRegistry.js
+    |-- pages/
+    |   |-- Home.js
+    |   `-- About.js
+    `-- tools/
+        |-- Calculator.js
+        |-- UnitConverter.js
+        |-- PasswordGenerator.js
+        |-- JsonFormatter.js
+        |-- ColorPicker.js
+        `-- TextCaseConverter.js
 ```
 
-### Add a New Tool
+## What's Included
 
-1. Create `js/tools/MyTool.js`
-2. Extend `ToolComponent`
-3. Register in `js/app.js`
-4. Add script tag to `index.html`
+Current tools:
 
-See README.md for detailed instructions.
+1. `#/calculator`
+2. `#/unit-converter`
+3. `#/password-generator`
+4. `#/json-formatter`
+5. `#/color-picker`
+6. `#/text-converter`
 
-## Browser Requirements
+Other pages:
 
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
+1. `#/`
+2. `#/about`
+3. `#/privacy`
+
+## How The App Starts
+
+1. `index.html` loads the global CSS and all scripts.
+2. Core classes load first: router, component base, SEO manager.
+3. Tool classes load next.
+4. `js/core/toolRegistry.js` defines the available tools.
+5. `js/app.js` registers routes, builds the nav, and starts the app.
+
+## Common Development Tasks
+
+### Change the theme
+
+Edit the CSS variables near the top of `styles.css`.
+
+### Add a new tool
+
+1. Create a new file in `js/tools/`, for example `js/tools/MyTool.js`.
+2. Make the class extend `ToolComponent`.
+3. Export it globally with `window.MyTool = MyTool;`.
+4. Add its script tag in `index.html` before `js/core/toolRegistry.js`.
+5. Add a new entry to `js/core/toolRegistry.js`.
+
+The registry is the source of truth for:
+
+- homepage cards
+- routes
+- nav links
+- tool SEO metadata
+
+### Add a new non-tool page
+
+1. Create a page class in `js/pages/` or return an HTML string from `js/app.js`.
+2. Register the route in `js/app.js`.
+3. Add a link with `data-route` if it should appear in navigation or footer.
+
+## Browser Notes
+
+Recommended modern browsers:
+
+- Chrome
+- Edge
+- Firefox
+- Safari
+
+Notes:
+
+- The app uses hash routing, so URLs look like `#/calculator`.
+- Clipboard features work more reliably on `http://localhost` than on `file://`.
+- Password generation uses the browser `crypto.getRandomValues()` API.
 
 ## Troubleshooting
 
-**Problem**: Tools not loading
-- **Solution**: Make sure all files are in the same directory structure
-- **Solution**: Check browser console for errors
+### Page is blank
 
-**Problem**: Styles not applying
-- **Solution**: Ensure `styles.css` is in the root directory
-- **Solution**: Clear browser cache
+- Make sure the full folder structure is intact.
+- Open the browser console and check for a missing script file.
+- Confirm `index.html`, `styles.css`, and the `js/` folder are in the expected locations.
 
-**Problem**: Navigation not working
-- **Solution**: Use a local server (CORS policy)
-- **Solution**: Don't open `index.html` with `file://` protocol
+### Routes do not work
 
-## Performance Tips
+- Use the URL format with a hash, like `#/calculator`.
+- Make sure links use the `data-route` attribute if they should be handled by the SPA router.
 
-- The app is already optimized for performance
-- All tools run at 60fps
-- No external API calls
-- Minimal memory footprint
+### Copy buttons fail
 
-## Next Steps
+- Run the site from `http://localhost` instead of opening `index.html` directly.
+- Some browsers restrict clipboard APIs outside secure contexts.
 
-1. Try all the tools
-2. Read the full README.md for architecture details
-3. Add your own tools following the pattern
-4. Customize the design to match your brand
+### Styles look wrong
 
-## Support
+- Confirm `styles.css` is loading.
+- Hard refresh the browser to clear cached CSS.
 
-For issues or questions:
-1. Check the README.md documentation
-2. Review the code comments
-3. Inspect browser console for errors
+## Reference Docs
 
----
+- Use `ARCHITECTURE.md` for the exact current architecture.
+- Use `README.md` for general project documentation.
 
-**Ready to use in 30 seconds. No setup. No hassle. Just tools.**
+## One-Line Summary
+
+Start a static server, open the site in a browser, and edit `index.html`, `styles.css`, `js/app.js`, `js/core/toolRegistry.js`, and the files in `js/tools/` to extend it.

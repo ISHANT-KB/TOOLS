@@ -1,374 +1,541 @@
-# Architecture & Design Documentation
+# Website Architecture
 
-## System Architecture
+This document describes the architecture that is actually implemented in this repository today.
 
-### High-Level Overview
+## 1. Application Type
 
-```
-┌─────────────────────────────────────────────────┐
-│                  Browser                        │
-│                                                 │
-│  ┌───────────────────────────────────────────┐ │
-│  │           index.html (Entry)              │ │
-│  └───────────────────────────────────────────┘ │
-│                      │                          │
-│                      ▼                          │
-│  ┌───────────────────────────────────────────┐ │
-│  │          Core Framework                   │ │
-│  │  ┌─────────────────────────────────────┐ │ │
-│  │  │  Router  │  Component  │  SEOManager │ │ │
-│  │  └─────────────────────────────────────┘ │ │
-│  └───────────────────────────────────────────┘ │
-│                      │                          │
-│         ┌────────────┼────────────┐             │
-│         ▼            ▼            ▼             │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐       │
-│  │  Pages   │ │  Tools   │ │ Routing  │       │
-│  │  - Home  │ │  - Calc  │ │ Hash Nav │       │
-│  │  - About │ │  - Conv  │ │ Dynamic  │       │
-│  │          │ │  - Pass  │ │ Loading  │       │
-│  └──────────┘ └──────────┘ └──────────┘       │
-└─────────────────────────────────────────────────┘
-```
+The website is a static, client-side single-page application (SPA).
 
-## Core Modules
+- Entry file: `index.html`
+- Styling: `styles.css`
+- Application bootstrap: `js/app.js`
+- Routing style: hash-based, for example `#/calculator`
+- Rendering style: direct DOM updates and HTML string injection
+- Backend: none
+- Build step: none
+- Package manager: none
+- Framework: none, plain JavaScript
 
-### 1. Router (`js/core/Router.js`)
+Everything runs in the browser. There is no API layer, database, server rendering, or bundler.
 
-**Purpose**: Hash-based SPA routing with SEO support
+## 2. Top-Level File Structure
 
-**Key Features**:
-- Hash-based navigation (`#/calculator`)
-- Dynamic route registration
-- Meta tag updates per route
-- Active state management
-- 404 handling
-
-**API**:
-```javascript
-router.register(path, handler, meta)  // Register route
-router.navigate(path)                  // Navigate programmatically
-router.getCurrentPath()                // Get current route
-router.handleRoute()                   // Process route change
+```text
+/
+|-- index.html
+|-- styles.css
+|-- ARCHITECTURE.md
+|-- README.md
+|-- QUICKSTART.md
+`-- js/
+    |-- app.js
+    |-- core/
+    |   |-- Router.js
+    |   |-- Component.js
+    |   |-- SEOManager.js
+    |   `-- toolRegistry.js
+    |-- pages/
+    |   |-- Home.js
+    |   `-- About.js
+    `-- tools/
+        |-- Calculator.js
+        |-- UnitConverter.js
+        |-- PasswordGenerator.js
+        |-- JsonFormatter.js
+        |-- ColorPicker.js
+        `-- TextCaseConverter.js
 ```
 
-**Route Flow**:
-```
-URL Change → Hash Change Event → Router.handleRoute()
-    → Find Route → Execute Handler → Update DOM
-    → Update SEO Meta → Update Active Nav
-```
+## 3. Runtime Architecture
 
-### 2. Component (`js/core/Component.js`)
+The app is assembled in the browser by loading scripts in a fixed order from `index.html`.
 
-**Purpose**: Base class for all UI components
+### Script load order
 
-**Key Features**:
-- Lifecycle methods
-- State management
-- Event delegation
-- DOM utilities
+1. Core classes
+   - `js/core/Router.js`
+   - `js/core/Component.js`
+   - `js/core/SEOManager.js`
+2. Tool classes
+   - `js/tools/Calculator.js`
+   - `js/tools/UnitConverter.js`
+   - `js/tools/PasswordGenerator.js`
+   - `js/tools/JsonFormatter.js`
+   - `js/tools/ColorPicker.js`
+   - `js/tools/TextCaseConverter.js`
+3. Registry
+   - `js/core/toolRegistry.js`
+4. Page classes
+   - `js/pages/Home.js`
+   - `js/pages/About.js`
+5. App bootstrap
+   - `js/app.js`
 
-**Component Lifecycle**:
-```
-Constructor → init() → render() → onMount()
-                                     │
-                                     ▼
-                            [Component Active]
-                                     │
-                                     ▼
-                                onUnmount()
-```
+This order matters because the project does not use ES modules or imports. Each class is attached to `window`, and later files depend on those globals already existing.
 
-**ToolComponent Extension**:
-```javascript
-class ToolComponent extends Component {
-    createToolContainer()    // Standard layout
-    showResult(label, value) // Display results
-    showError(message)       // Error handling
-}
-```
+## 4. Main Architectural Layers
 
-### 3. SEOManager (`js/core/SEOManager.js`)
+The website has four practical layers.
 
-**Purpose**: Dynamic SEO optimization
+### Layer 1: HTML shell
 
-**Updates**:
-- `<title>` tag
-- Meta description
-- Meta keywords
-- Open Graph tags
-- Twitter Card tags
-- Canonical URL
-- Structured data (JSON-LD)
+`index.html` provides:
 
-**Flow**:
-```
-Route Change → SEOManager.updateMeta(meta)
-    → Update <head> tags
-    → Generate structured data
-    → Update canonical URL
-```
+- the document head and default SEO tags
+- the Google Fonts links
+- the root app container `#app`
+- the navigation shell
+- the main render target `#mainContent`
+- the footer
+- all script tags
 
-## Tool Architecture
+The HTML file does not contain page-specific content for tools. That content is injected at runtime.
 
-### Tool Component Structure
+### Layer 2: Core browser infrastructure
 
-```javascript
-class ToolName extends ToolComponent {
-    constructor() {
-        super('Name', 'Description', '🎯');
-        this.state = { /* initial state */ };
-    }
-    
-    render() {
-        // Return DOM element
-    }
-    
-    onMount() {
-        // Setup event listeners
-    }
-    
-    // Tool-specific methods
-}
-```
+The `js/core` folder contains the shared browser-side infrastructure:
 
-### Example: Calculator Flow
+- `Router.js`
+  - registers routes
+  - listens to `hashchange` and `load`
+  - intercepts clicks on `[data-route]`
+  - renders route output into `#mainContent`
+  - updates active navigation links
+- `Component.js`
+  - provides the base `Component` class
+  - provides `ToolComponent` for consistent tool layout and result display
+  - offers helpers like `createElement`, `query`, `queryAll`, and delegated `on`
+- `SEOManager.js`
+  - updates `title`, description, keywords, Open Graph, Twitter tags, and canonical URL
+  - injects dynamic JSON-LD for tool pages
+- `toolRegistry.js`
+  - stores the complete list of tools and their metadata
+  - acts as the source of truth for homepage cards, routes, nav links, and SEO metadata
 
-```
-User Input → Button Click → inputNumber()
-    → Update State → updateDisplay()
-    → Render Current Value
-    
-Operation → setOperation() → Store Operation
-    → Reset Flag for Next Input
-    
-Equals → calculate() → Evaluate Expression
-    → Update Result → Display → Reset State
-```
+### Layer 3: Pages
 
-## Design System
+The `js/pages` folder contains non-tool pages:
 
-### CSS Architecture
+- `Home.js`
+  - renders hero section
+  - reads `window.toolRegistry`
+  - creates the homepage tool cards dynamically
+- `About.js`
+  - renders the about content
 
-```
-Root Variables (Theme)
-    │
-    ├── Colors (Palette)
-    ├── Typography (Fonts)
-    ├── Spacing (Scale)
-    ├── Effects (Shadows, Radius)
-    └── Transitions (Timing)
-    
-Component Styles
-    │
-    ├── Base (Reset, Body)
-    ├── Layout (Nav, Main, Footer)
-    ├── Components (Buttons, Forms, Cards)
-    ├── Tools (Calculator, Converter)
-    ├── Utilities (Helpers)
-    └── Responsive (Media Queries)
-```
+The privacy page is not stored in `js/pages`. It is defined inline inside `js/app.js` as an HTML string.
 
-### Color System
+### Layer 4: Tools
 
-```
-Primary Palette:
-    Background: #0a0e27 (Deep Blue)
-    Elevated:   #121837 (Darker Blue)
-    Surface:    #232d54 (Medium Blue)
-    
-Accent Colors:
-    Primary:    #00ffcc (Neon Cyan)
-    Accent:     #ff6b9d (Hot Pink)
-    
-Text Colors:
-    Primary:    #e8edf7 (Light Blue-White)
-    Muted:      #8d9bb8 (Medium Grey-Blue)
-    Dim:        #5a6a8f (Dark Grey-Blue)
-    
-Semantic:
-    Success:    #00ff88 (Green)
-    Warning:    #ffb800 (Orange)
-    Error:      #ff4757 (Red)
-```
+The `js/tools` folder contains one class per tool. Every tool extends `ToolComponent` and is mounted only when its route is visited.
 
-### Animation Strategy
+## 5. Application Bootstrap Flow
 
-**Page Transitions**:
-- Entry: Fade in + slide up (600ms)
-- Exit: Fade out (150ms)
-- Easing: cubic-bezier(0.16, 1, 0.3, 1)
+`js/app.js` is the real composition root of the website.
 
-**Component Animations**:
-- Hover: Scale + shadow (250ms)
-- Click: Ripple effect (600ms)
-- Results: Slide in from left (400ms)
+At startup it:
 
-**Micro-interactions**:
-- Button press: Scale down (150ms)
-- Form focus: Glow effect (250ms)
-- Card hover: Lift up + glow (250ms)
+1. creates a `Router` instance
+2. creates an `SEOManager` instance
+3. stores the SEO manager on `window.seoManager`
+4. reads `window.toolRegistry`
+5. registers the home route
+6. loops through the registry and registers one route per tool
+7. registers `/about`
+8. registers `/privacy`
+9. defines the 404 page
+10. builds the navigation links dynamically from the tool registry
+11. wires the mobile menu toggle
+12. closes the mobile menu when a route link is clicked
+13. calls `router.handleRoute()`
 
-## Data Flow
+## 6. Routing Architecture
 
-### State Management
+Routing is fully client-side and hash-based.
 
-```
-Component State
-    │
-    ├── Local State (this.state)
-    ├── setState() Method
-    └── onStateChange() Hook
-    
-State Update Flow:
-    User Action → Event Handler → setState()
-        → Update State → onStateChange()
-        → Update UI
+### Route format
+
+- Home: `#/`
+- Tool pages: `#/calculator`, `#/unit-converter`, etc.
+- Static pages: `#/about`, `#/privacy`
+
+### Registered routes
+
+The current application registers these routes:
+
+- `/`
+- `/calculator`
+- `/unit-converter`
+- `/password-generator`
+- `/json-formatter`
+- `/color-picker`
+- `/text-converter`
+- `/about`
+- `/privacy`
+
+Any unknown route falls back to the 404 handler defined in `app.js`.
+
+### Navigation behavior
+
+Links marked with `[data-route]` are intercepted by `Router`.
+
+Flow:
+
+```text
+User clicks link
+-> Router intercepts click
+-> window.location.hash is updated
+-> hashchange event fires
+-> Router looks up matching route
+-> route handler returns HTML string or HTMLElement
+-> Router injects content into #mainContent
+-> Router marks active nav link
+-> SEOManager updates meta tags
 ```
 
-### No External State Management
-- Each component manages its own state
-- No global state needed for current tools
-- Potential for Redux/MobX if complexity grows
+### Rendering behavior
 
-## Performance Optimization
+`Router.renderRoute()`:
 
-### Current Optimizations
+- fades out `#mainContent`
+- waits 150 ms
+- replaces the content
+- adds the `page-enter` class
+- updates SEO metadata if available
+- scrolls the page to the top
 
-1. **Vanilla JS** - No framework overhead
-2. **CSS Animations** - Hardware accelerated
-3. **Event Delegation** - Fewer listeners
-4. **Lazy Initialization** - Components on-demand
-5. **No External Requests** - All local
+There is no virtual DOM, diffing engine, or component tree manager.
 
-### Performance Metrics
+## 7. Component Architecture
 
-- **First Paint**: < 100ms
-- **Time to Interactive**: < 200ms
-- **Total Bundle Size**: < 100KB (uncompressed)
-- **Animation FPS**: 60fps (GPU accelerated)
+The project uses a simple class-based component model.
 
-## Security Considerations
+### Base class: `Component`
 
-### Client-Side Security
+`Component` provides:
 
-```
-User Input → Validation → Processing
-    │
-    ├── Calculator: Number validation
-    ├── Converter: Type checking
-    └── Password: Crypto API
-    
-No Data Transmission:
-    All processing in browser
-    No server communication
-    No data storage
-    No tracking
-```
+- `state`
+- `element`
+- `render()`
+- `setState()`
+- `onStateChange()`
+- `onMount()`
+- `onUnmount()`
+- `createElement()`
+- `query()`
+- `queryAll()`
+- `on()`
+- `init()`
 
-### Web Crypto API
+Important detail: `setState()` does not re-render the component. It only merges state and calls `onStateChange()`. That means each component is responsible for manually updating DOM nodes after state changes.
 
-Password generator uses `crypto.getRandomValues()`:
-- Cryptographically secure
-- Non-predictable
-- Browser native
-- No external dependencies
+### Tool base class: `ToolComponent`
 
-## Scalability
+`ToolComponent` extends `Component` and standardizes:
 
-### Adding New Tools
+- tool page shell
+- icon, title, and description header
+- `.tool-content` container
+- `showResult(label, value)`
+- `showError(message)`
 
-**Steps**:
-1. Create tool class extending `ToolComponent`
-2. Implement `render()` and `onMount()`
-3. Add to `tools` array in `app.js`
-4. Include script in `index.html`
+This is the shared base used by all six tools.
 
-**Estimated Time**: 30-60 minutes per tool
+## 8. Tool Registry Architecture
 
-### Future Architecture Considerations
+`js/core/toolRegistry.js` is the central metadata store for tools.
 
-For 20+ tools:
-- Consider lazy loading modules
-- Implement service worker for offline
-- Add search/filter functionality
-- Create tool categories
-- Add user preferences storage
+Each entry contains:
 
-## Testing Strategy
+- `name`
+- `path`
+- `component`
+- `icon`
+- `description`
+- `keywords`
 
-### Manual Testing Checklist
+The registry drives four parts of the site:
 
-- [ ] All routes load correctly
-- [ ] Tools function as expected
-- [ ] Mobile responsive design
-- [ ] Keyboard navigation works
-- [ ] SEO meta tags update
-- [ ] Browser compatibility
-- [ ] Performance benchmarks
+1. homepage cards
+2. route registration
+3. top navigation links
+4. per-tool SEO metadata
 
-### Automated Testing (Future)
+This avoids duplicating tool definitions across multiple files.
 
-```javascript
-// Example test structure
-describe('Calculator', () => {
-    it('should perform addition', () => {
-        // Test logic
-    });
-    
-    it('should handle division by zero', () => {
-        // Test logic
-    });
-});
-```
+## 9. Tool Implementations
 
-## Deployment
+Each tool is self-contained and handles its own state, events, and DOM updates.
 
-### Static Hosting Options
+### Calculator
 
-1. **GitHub Pages** - Free, easy setup
-2. **Netlify** - Auto SSL, CDN
-3. **Vercel** - Fast deployment
-4. **AWS S3** - Scalable, cheap
-5. **Any Static Host** - No server needed
+File: `js/tools/Calculator.js`
 
-### Build Process
+- Extends `ToolComponent`
+- Holds calculator state in memory:
+  - `currentValue`
+  - `previousValue`
+  - `operation`
+  - `resetOnNextInput`
+- Supports:
+  - number input
+  - decimal input
+  - sign toggle
+  - percentage
+  - addition, subtraction, multiplication, division
+  - keyboard input
+- Updates the display directly through `updateDisplay()`
 
-**Current**: None needed! Just upload files.
+### Unit Converter
 
-**Future Enhancement**:
-```bash
-# Potential build process
-npm run build
-    → Minify JS/CSS
-    → Optimize images
-    → Generate service worker
-    → Create production bundle
-```
+File: `js/tools/UnitConverter.js`
 
-## Code Quality
+- Extends `ToolComponent`
+- Contains an in-file conversion table
+- Supports categories:
+  - length
+  - weight
+  - temperature
+  - volume
+  - area
+- Uses factor-based conversion for most categories
+- Uses dedicated logic for temperature conversion
+- Auto-converts on input changes
 
-### Standards
+### Password Generator
 
-- ES6+ JavaScript
-- Semantic HTML5
-- Modern CSS (Grid, Flexbox, Custom Properties)
-- Clean code principles
-- SOLID principles where applicable
+File: `js/tools/PasswordGenerator.js`
 
-### Documentation
+- Extends `ToolComponent`
+- Stores option flags and generated password in state
+- Supports:
+  - length slider
+  - lowercase toggle
+  - uppercase toggle
+  - numbers toggle
+  - symbols toggle
+- Uses `crypto.getRandomValues()` for randomness
+- Computes a basic password strength indicator
+- Supports clipboard copy
 
-- Inline comments for complex logic
-- JSDoc for public methods
-- README for architecture
-- Code is self-documenting where possible
+### JSON Formatter
 
----
+File: `js/tools/JsonFormatter.js`
 
-This architecture is designed to be:
-- **Scalable**: Easy to add new tools
-- **Maintainable**: Clear separation of concerns
-- **Performant**: Optimized for speed
-- **Accessible**: Works everywhere
-- **SEO-Friendly**: Built-in optimization
+- Extends `ToolComponent`
+- Supports:
+  - format
+  - minify
+  - validate
+  - clear
+  - copy output
+- Uses native `JSON.parse()` and `JSON.stringify()`
+- Shows success and error messages with `showResult()` and `showError()`
+
+### Color Picker
+
+File: `js/tools/ColorPicker.js`
+
+- Extends `ToolComponent`
+- Stores:
+  - `hex`
+  - `rgb`
+  - `hsl`
+- Supports:
+  - native color input
+  - manual HEX input
+  - manual RGB input
+  - manual HSL input
+  - copy actions for each format
+- Contains internal conversion helpers:
+  - `hexToRgb`
+  - `rgbToHex`
+  - `rgbToHsl`
+  - `hslToRgb`
+- Uses debounced input handling
+
+### Text Case Converter
+
+File: `js/tools/TextCaseConverter.js`
+
+- Extends `ToolComponent`
+- Stores:
+  - current text
+  - live text stats
+- Supports:
+  - uppercase
+  - lowercase
+  - title case
+  - sentence case
+  - camelCase
+  - PascalCase
+  - snake_case
+  - kebab-case
+  - CONSTANT_CASE
+  - alternating case
+- Provides:
+  - character, word, and line counts
+  - copy to clipboard
+  - download as `.txt`
+
+## 10. SEO Architecture
+
+SEO is split between static defaults in `index.html` and dynamic updates in `SEOManager`.
+
+### Static SEO in `index.html`
+
+The base document includes:
+
+- default title
+- description
+- keywords
+- author
+- Open Graph defaults
+- Twitter card defaults
+- base JSON-LD for the site
+
+### Dynamic SEO in `SEOManager`
+
+When routes change, `SEOManager` updates:
+
+- `document.title`
+- `meta[name="description"]`
+- `meta[name="keywords"]`
+- `meta[property="og:title"]`
+- `meta[property="og:description"]`
+- `meta[property="og:url"]`
+- `meta[name="twitter:title"]`
+- `meta[name="twitter:description"]`
+- canonical URL
+
+For tool pages, `app.js` also calls `generateToolStructuredData()` to inject tool-specific JSON-LD.
+
+Important implementation detail:
+
+- the site navigates with hashes like `#/calculator`
+- the canonical URLs generated by SEOManager use clean paths like `/calculator`
+
+That is the current implementation.
+
+## 11. Styling Architecture
+
+All styling is in one global stylesheet: `styles.css`.
+
+### Style organization
+
+The file is organized by sections:
+
+- design tokens in `:root`
+- base reset and body styling
+- navigation
+- main content and page transitions
+- hero section
+- tool cards grid
+- tool container
+- form controls
+- buttons
+- calculator-specific styles
+- result display
+- footer
+- responsive rules
+- utility classes
+- color picker-specific styles
+- notification styles
+- text converter-specific styles
+
+### Styling model
+
+- CSS custom properties are used for theme tokens
+- layout uses Flexbox and CSS Grid
+- responsive behavior is handled with a single mobile breakpoint at `768px`
+- animation is done with CSS keyframes and transitions
+
+There is no CSS preprocessor, CSS module system, or component-scoped styling.
+
+## 12. Data and State Architecture
+
+The site has no shared application store.
+
+State is handled in three places:
+
+- router state inside `Router`
+- SEO state through `SEOManager`
+- local UI state inside each tool component
+
+### Data characteristics
+
+- all data is in memory
+- no persistence layer is implemented
+- no `localStorage` usage exists in the current code
+- no remote fetch requests are made
+- no user accounts or sessions exist
+
+## 13. External Dependencies
+
+The website intentionally has almost no dependencies.
+
+### External resources actually used
+
+- Google Fonts
+  - `Outfit`
+  - `JetBrains Mono`
+
+### Browser APIs actually used
+
+- `window.location.hash`
+- `addEventListener`
+- `querySelector` / `querySelectorAll`
+- `navigator.clipboard`
+- `crypto.getRandomValues()`
+- `Blob`
+- `URL.createObjectURL()`
+- `scrollTo()`
+
+## 14. Privacy and Security Model
+
+The website is privacy-first by architecture because nearly everything happens locally in the browser.
+
+### Current security/privacy properties
+
+- no backend processing
+- no analytics scripts
+- no tracking code
+- no form submission to a server
+- no cookie logic in the current code
+- password generation uses the browser crypto API
+
+The only external network dependency referenced in the HTML is Google Fonts.
+
+## 15. Deployment Architecture
+
+The project is deployment-ready as a static site.
+
+### Current deployment model
+
+- upload the repository files to any static host
+- no build command required
+- no environment variables required
+- no server process required
+
+This architecture fits platforms like GitHub Pages, Netlify, Vercel static hosting, or any plain web server.
+
+## 16. Practical Constraints of the Current Architecture
+
+This implementation is simple and effective, but it has clear architectural limits.
+
+- All scripts are global and order-dependent
+- There is no module system
+- Route content is rendered by replacing the full main area
+- Most pages are HTML strings, not reusable view templates
+- Inline styles are used in some page markup
+- Component cleanup is minimal, and `onUnmount()` is defined but not actively used by the router
+- Calculator registers a document-level keyboard listener when mounted, with no unmount cleanup
+- The whole app ships as separate static files without code splitting
+
+These are not theoretical concerns. They are characteristics of the current codebase.
+
+## 17. Exact Architecture Summary
+
+In one sentence:
+
+This website is a no-build, static, hash-routed vanilla JavaScript SPA that uses global browser classes, a central tool registry, direct DOM injection, one shared stylesheet, and self-contained tool components rendered into a single `#mainContent` outlet.
